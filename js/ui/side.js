@@ -2,7 +2,7 @@
 import { el, fmtKbps, fmtRes, fmtMs } from '../util.js';
 import { SOURCE_STATES, stateLabel } from '../sources.js';
 import { codecSupported } from '../rtc.js';
-import { field, text, select, check, linkBox, statLine, CardList, SECRET } from './forms.js';
+import { field, text, select, check, linkBox, guestEmail, statLine, CardList, SECRET } from './forms.js';
 import { parseYouTube, fmtClock, youTubeSupported } from '../youtube.js';
 import { mountScenesTab, mountGraphicsTab } from './scenes-panel.js';
 import { mountOutputsTab } from './outputs-panel.js';
@@ -161,7 +161,7 @@ function mountSourcesTab(app, root) {
           cards.refresh(s);
         } }, 'Connect');
         ta.addEventListener('paste', () => setTimeout(() => accept.click(), 50));
-        actions.push(el('div', { class: 'small muted' }, '1. Send this invite link to the contributor:'), linkBox(s.invite.link, 'Copy link'),
+        actions.push(el('div', { class: 'small muted' }, '1. Send this invite link to the contributor:'), linkBox(s.invite.link, 'Copy link', guestEmail(s.cfg.name, true)),
           el('div', { class: 'small muted' }, '2. Paste the reply code they send back:'), ta, el('div', { class: 'btn-row' }, accept,
             el('button', { class: 'btn', onclick: () => invite(s) }, 'New invite'), el('button', { class: 'btn', onclick: () => sources.disconnect(s.id) }, 'Cancel')));
       } else {
@@ -231,8 +231,8 @@ function mountSourcesTab(app, root) {
   function guestActions(s, live) {
     if (!sources.mailbox()) return mailboxMissing();
     return [
-      el('div', { class: 'small muted' }, 'Send this link to the guest. It keeps working: they can refresh or come back later and reconnect by themselves.'),
-      linkBox(sources.guestLink(s.id), 'Copy link'),
+      el('div', { class: 'small muted' }, 'Send this link to the guest (Email opens your mail app with an invite ready). It keeps working: they can refresh or come back later and reconnect by themselves.'),
+      linkBox(sources.guestLink(s.id), 'Copy link', guestEmail(s.cfg.name, false)),
       mailboxNote(s),
       el('div', { class: 'btn-row' },
         el('button', { class: `btn ${live ? '' : 'primary'}`, onclick: () => sources.reconnect(s.id) }, 'Reconnect'),
