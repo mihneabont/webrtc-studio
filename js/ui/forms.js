@@ -45,11 +45,30 @@ export function check(label, value, onchange, title) {
   return el('label', { class: 'check', title }, i, label);
 }
 
-export function linkBox(value, label = 'Copy') {
+export function linkBox(value, label = 'Copy', email = null) {
   const i = el('input', { type: 'text', readOnly: true, value });
   i.addEventListener('focus', () => i.select());
   const b = el('button', { class: 'btn sm', onclick: async () => { b.textContent = (await copyText(value)) ? 'Copied' : 'Copy failed'; setTimeout(() => (b.textContent = label), 1500); } }, label);
-  return el('div', { class: 'linkbox' }, i, b);
+  return el('div', { class: 'linkbox' }, i, b, email ? emailButton(value, email) : null);
+}
+
+// Opens the user's mail app with a ready-to-send invite (mailto:, no server).
+// email: { subject, intro, outro } — the link goes between intro and outro.
+export function emailButton(link, { subject, intro = '', outro = '' }) {
+  const body = [intro, link, outro].filter(Boolean).join('\n\n');
+  const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return el('a', { class: 'btn sm', href, title: 'Write an email with this link in your mail app' }, 'Email');
+}
+
+// The text of an email that invites a guest to join with their camera.
+export function guestEmail(name, oneTime) {
+  return {
+    subject: 'Join the live stream',
+    intro: `You're invited to join the live stream${name ? ` as "${name}"` : ''}. Open this link in Chrome, Edge or Safari on your phone or computer and allow the camera and microphone:`,
+    outro: oneTime
+      ? 'The page then shows a reply code. Copy it and send it back to me, and you are on.'
+      : 'You connect by yourself once the page is open. If you get cut off, just open the link again.',
+  };
 }
 
 export function statLine(pairs) {
